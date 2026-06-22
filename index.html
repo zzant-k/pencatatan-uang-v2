@@ -196,8 +196,8 @@
 
         .wallet-breakdown {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
+            grid-template-columns: repeat(2, 1fr); /* Diubah menjadi 2 kolom seimbang */
+            gap: 16px;
             margin-top: 24px;
             padding-top: 18px;
             border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -217,13 +217,12 @@
         }
 
         .breakdown-value {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
         }
 
         .breakdown-value.green { color: var(--system-green); }
         .breakdown-value.red { color: var(--system-red); }
-        .breakdown-value.blue { color: var(--system-blue); }
 
         /* Apple List Group (List baris terpadu ala Settings iPhone) */
         .ios-list-group {
@@ -339,7 +338,7 @@
             -webkit-backdrop-filter: blur(20px);
             z-index: 1000;
             display: none;
-            align-items: flex-end; /* Memunculkan dari bawah khas iOS */
+            align-items: flex-end;
         }
 
         .apple-sheet-overlay.active {
@@ -347,7 +346,7 @@
         }
 
         .apple-sheet {
-            background-color: #1C1C1E; /* iOS standard dark sheet */
+            background-color: #1C1C1E;
             width: 100%;
             border-top-left-radius: 20px;
             border-top-right-radius: 20px;
@@ -476,7 +475,7 @@
             border-top: 1px solid var(--border-apple);
             display: flex;
             justify-content: space-around;
-            padding: 8px 0 24px 0; /* padding ekstra bawah untuk iPhone notch space */
+            padding: 8px 0 24px 0;
             z-index: 900;
             max-width: 600px;
             margin: 0 auto;
@@ -799,10 +798,6 @@
                         <span class="breakdown-title">Keluar</span>
                         <span class="breakdown-value red" id="dash-total-expense">Rp 0</span>
                     </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-title">Tabung</span>
-                        <span class="breakdown-value blue" id="dash-total-savings">Rp 0</span>
-                    </div>
                 </div>
             </div>
 
@@ -846,7 +841,7 @@
                 </div>
             </div>
 
-            <!-- Filter Aliran / Jenis Transaksi -->
+            <!-- Filter Aliran / Jenis Transaksi (Temporarily Hidden Tabungan) -->
             <div class="segmented-control" style="margin: 0 0 16px 0; padding: 2px;">
                 <button class="segmented-btn active" style="font-size:11px; padding:6px 0;" onclick="filterHistoryByType('expense', this)">Keluar</button>
                 <button class="segmented-btn" style="font-size:11px; padding:6px 0;" onclick="filterHistoryByType('income', this)">Masuk</button>
@@ -888,7 +883,7 @@
                             <i class="fa-solid fa-user" style="font-size: 20px;"></i>
                         </div>
                         <div class="ios-row-text">
-                            <h4 id="profile-display-name" style="font-size:18px;">Pengguna Premium</h4>
+                            <h4 id="profile-display-name">yahya</h4>
                             <p>Pembukuan Uang Saku Aktif</p>
                         </div>
                     </div>
@@ -907,7 +902,7 @@
             </div>
 
             <!-- Rencana & Catatan Finansial -->
-            <div class="ios-list-header">Alat & Target Tambahan</div>
+            <div class="ios-list-header">Alat & Catatan</div>
             <div class="ios-list-group">
                 <div class="ios-list-row" onclick="openFormModal('note')" style="cursor: pointer;">
                     <div class="ios-row-left">
@@ -997,7 +992,6 @@
                     <select id="field-trans-type" class="ios-select" required onchange="syncCategoriesByTipe()">
                         <option value="expense">Pengeluaran</option>
                         <option value="income">Pemasukan</option>
-                        <option value="savings">Tabungan</option>
                     </select>
                 </div>
 
@@ -1066,15 +1060,121 @@
 
     <!-- ================= JAVASCRIPT SYSTEM ================= -->
     <script>
-        // 100% CLEAN DATABASE (Tanpa budgets dan goals karena sudah dihapus)
-        let state = {
-            transactions: [],
+        // DATA CADANGAN YANG DIUNGGAH DIJADIKAN DEFAULT STATE TERINTEGRASI
+        let defaultState = {
+            transactions: [
+                {
+                    "id": "trans-1782045842650",
+                    "type": "income",
+                    "amount": 200000,
+                    "category": "Uang Saku",
+                    "date": "2026-06-21",
+                    "desc": "uang saku"
+                },
+                {
+                    "id": "trans-1782045904148",
+                    "type": "expense",
+                    "amount": 16000,
+                    "category": "Makanan",
+                    "date": "2026-06-20",
+                    "desc": "yang habis harian"
+                },
+                {
+                    "id": "trans-1782045929272",
+                    "type": "expense",
+                    "amount": 12000,
+                    "category": "Makanan",
+                    "date": "2026-06-21",
+                    "desc": "makan siang"
+                },
+                {
+                    "id": "trans-1782048203869",
+                    "type": "expense",
+                    "amount": 14000,
+                    "category": "Makanan",
+                    "date": "2026-06-21",
+                    "desc": "makan malam"
+                },
+                {
+                    "id": "trans-1782048303765",
+                    "type": "income",
+                    "amount": 298000,
+                    "category": "Uang Saku",
+                    "date": "2026-06-21",
+                    "desc": "masuk"
+                },
+                {
+                    "id": "trans-1782048342659",
+                    "type": "expense",
+                    "amount": 45000,
+                    "category": "Transportasi",
+                    "date": "2026-06-21",
+                    "desc": "bensin"
+                },
+                {
+                    "id": "trans-1782048366369",
+                    "type": "expense",
+                    "amount": 95000,
+                    "category": "Transportasi",
+                    "date": "2026-06-21",
+                    "desc": "tiket kereta"
+                },
+                {
+                    "id": "trans-1782048725984",
+                    "type": "savings",
+                    "amount": 75000,
+                    "category": "Tabungan",
+                    "date": "2026-06-21",
+                    "desc": "buat nyewa alat"
+                },
+                {
+                    "id": "trans-1782056451074",
+                    "type": "income",
+                    "amount": 80000,
+                    "category": "Lainnya",
+                    "date": "2026-06-21",
+                    "desc": "nombok simaksi raka + hilmi"
+                },
+                {
+                    "id": "trans-1782113236076",
+                    "type": "expense",
+                    "amount": 8000,
+                    "category": "Makanan",
+                    "date": "2026-06-22",
+                    "desc": "minum"
+                },
+                {
+                    "id": "trans-1782113271553",
+                    "type": "expense",
+                    "amount": 13000,
+                    "category": "Makanan",
+                    "date": "2026-06-22",
+                    "desc": "katsu"
+                },
+                {
+                    "id": "trans-1782124435021",
+                    "type": "expense",
+                    "amount": 2000,
+                    "category": "Lainnya",
+                    "date": "2026-06-22",
+                    "desc": "sodakoh"
+                },
+                {
+                    "id": "trans-1782132065365",
+                    "type": "expense",
+                    "amount": 2000,
+                    "category": "Makanan",
+                    "date": "2026-06-22",
+                    "desc": "jajan"
+                }
+            ],
             notes: [],
             settings: {
-                username: "Pengguna Premium"
+                username: "yahya"
             }
         };
 
+        let state = defaultState;
         let dbName = "pocketpace_v3_pure";
         let activeTab = "dashboard";
         let chartInstance = null;
@@ -1087,19 +1187,26 @@
             if (cached) {
                 try {
                     state = JSON.parse(cached);
+                    // Pastikan default data ter-import jika data kosong di localStorage
+                    if (!state.transactions || state.transactions.length === 0) {
+                        state = defaultState;
+                        saveStateToStorage();
+                    }
                 } catch (e) {
-                    // Fail-safe jika parsing gagal
+                    state = defaultState;
+                    saveStateToStorage();
                 }
             } else {
+                state = defaultState;
                 saveStateToStorage();
             }
 
-            // Atur Tanggal Hari Ini di Header
+            // Atur Tanggal Hari Ini di Header (Dinonaktifkan static/hardcode, menggunakan tgl sistem cerdas)
             const options = { weekday: 'long', day: 'numeric', month: 'long' };
             document.getElementById('header-date').textContent = new Date().toLocaleDateString('id-ID', options);
 
             // Tampilkan Data Default
-            document.getElementById('profile-display-name').textContent = state.settings.username || "Pengguna Premium";
+            document.getElementById('profile-display-name').textContent = state.settings.username || "yahya";
             document.getElementById('settings-name-input').value = state.settings.username || "";
 
             syncCategoriesByTipe();
@@ -1243,10 +1350,8 @@
             let list = [];
             if (type === 'expense') {
                 list = ["Makanan", "Transportasi", "Hiburan", "Belanja", "Pendidikan", "Lainnya"];
-            } else if (type === 'income') {
-                list = ["Uang Saku", "Gaji", "Bonus", "Lainnya"];
             } else {
-                list = ["Tabungan", "Investasi", "Lainnya"];
+                list = ["Uang Saku", "Gaji", "Bonus", "Lainnya"];
             }
 
             list.forEach(cat => {
@@ -1261,7 +1366,7 @@
         // ================= RENDERING LOGICS =================
 
         function renderAllData() {
-            // Kalkulasi Total Global
+            // Kalkulasi Total Global (Tetap hitung 'savings' agar saldo akhir akurat secara matematis)
             let inTotal = 0;
             let outTotal = 0;
             let saveTotal = 0;
@@ -1275,13 +1380,13 @@
                 });
             }
 
+            // Total saldo memperhitungkan dana yang dialokasikan ke tabungan (jika ada data lama)
             const activeBalance = inTotal - outTotal - saveTotal;
 
             // Render Wallet Cards
             document.getElementById('dash-total-balance').textContent = formatRupiah(activeBalance);
             document.getElementById('dash-total-income').textContent = formatRupiah(inTotal);
             document.getElementById('dash-total-expense').textContent = formatRupiah(outTotal);
-            document.getElementById('dash-total-savings').textContent = formatRupiah(saveTotal);
 
             // Render Bagian List
             renderDashboardRecentTransactions();
@@ -1417,7 +1522,7 @@
             if (!t) return;
 
             document.getElementById('field-trans-id').value = t.id;
-            document.getElementById('field-trans-type').value = t.type;
+            document.getElementById('field-trans-type').value = t.type === 'savings' ? 'expense' : t.type; // Proteksi tipe tabungan
             syncCategoriesByTipe(); // Selaraskan dropdown list kategori
             document.getElementById('field-trans-amount').value = t.amount;
             document.getElementById('field-trans-category').value = t.category;
@@ -1520,7 +1625,7 @@
                 if (currentFilterTime === 'today') {
                     return t.date === todayStr;
                 } else if (currentFilterTime === '3days') {
-                    const transDate = new Date(t.date + 'T00:00:00'); // set local midnight
+                    const transDate = new Date(t.date + 'T00:00:00');
                     transDate.setHours(0,0,0,0);
                     
                     const diffTime = today - transDate;
@@ -1548,7 +1653,7 @@
             document.getElementById('history-sum-income').textContent = formatRupiah(totalIncomeForSelectedContext);
             document.getElementById('history-sum-expense').textContent = formatRupiah(totalExpenseForSelectedContext);
 
-            // 4. FILTER KEDUA: Sekarang, filter data lebih lanjut HANYA untuk menampilkan baris daftar ("Hasil Penelusuran") sesuai Tipe Aktif (Keluar / Masuk / Tabung)
+            // 4. FILTER KEDUA: Sekarang, filter data lebih lanjut HANYA untuk menampilkan baris daftar ("Hasil Penelusuran") sesuai Tipe Aktif
             let finalFilteredList = timeAndSearchFiltered.filter(t => t.type === currentFilterType);
 
             // Urutkan riwayat dari tanggal terbaru
@@ -1573,9 +1678,6 @@
                 if (t.type === 'expense') {
                     iconColor = 'var(--system-red)';
                     icon = 'fa-arrow-up-long';
-                } else if (t.type === 'savings') {
-                    iconColor = 'var(--system-blue)';
-                    icon = 'fa-piggy-bank';
                 }
 
                 const row = document.createElement('div');
@@ -1629,7 +1731,7 @@
                         transactions: [],
                         notes: [],
                         settings: {
-                            username: "Pengguna Premium"
+                            username: "yahya"
                         }
                     };
                     saveStateToStorage();
@@ -1692,7 +1794,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false } // Sembunyikan legenda demi tampilan minimalis Apple asli
+                        legend: { display: false }
                     },
                     scales: {
                         x: {
